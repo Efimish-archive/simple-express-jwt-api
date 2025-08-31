@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model user_profiles {
+  user_id  Int     @id @unique
+  username String  @db.VarChar(64)
+  status   String? @db.VarChar(255)
+  users    users   @relation(fields: [user_id], references: [id], onUpdate: Cascade, onDelete: Cascade)
+}
+
+model user_sessions {
+  user_id           Int
+  session_id        String    @id @db.VarChar(255)
+  user_ip           String    @db.VarChar(45)
+  user_agent        String?   @db.VarChar(1000)
+  user_location     String?   @db.VarChar(255)
+  created_at        DateTime  @db.Timestamp(6)
+  last_active       DateTime? @db.Timestamp(6)
+  life_time         Int
+  refresh_life_time Int
+  users             users     @relation(fields: [user_id], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([user_id, session_id])
+}
+
+model users {
+  id            Int             @id @default(autoincrement())
+  tag           String          @db.VarChar(32)
+  email         String          @db.VarChar(128)
+  password      String          @db.VarChar(255)
+  created_at    DateTime        @db.Timestamp(6)
+  user_profiles user_profiles?
+  user_sessions user_sessions[]
+
+  @@unique([id, tag])
+}
